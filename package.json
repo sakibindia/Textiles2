@@ -1,0 +1,13 @@
+{
+  "name": "textiles2-root",
+  "version": "1.0.0",
+  "description": "Root workspace to run frontend and backend for Wall Texture Website",
+  "scripts": {
+    "install-all": "npm install --prefix backend && npm install --prefix frontend",
+    "dev": "concurrently \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "start": "npm start --prefix backend"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

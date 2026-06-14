@@ -8,6 +8,7 @@ require('dotenv').config();
 
 const Admin = require('./models/Admin');
 const Texture = require('./models/Texture');
+const { isCloudinaryConfigured } = require('./utils/cloudinary');
 
 const app = express();
 
@@ -136,4 +137,5 @@ async function seedAdmin() {
 const PORT = process.env.PORT || 5050;
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
+  console.log(`Image storage: ${isCloudinaryConfigured() ? 'Cloudinary' : 'Local /uploads folder'}`);
 });

@@ -22,3 +22,13 @@ export const API_BASE_URL = isDev
 export const API_URL = `${API_BASE_URL}/api`;
 export const UPLOADS_URL = `${API_BASE_URL}/uploads`;
 export const STATIC_IMAGES_URL = `/textures`; // For fallback public folder images
+
+/** Resolve texture image paths: Cloudinary URL, /uploads/, or /textures/ fallback */
+export function resolveImageUrl(path) {
+  if (!path) return '';
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  if (path.startsWith('/uploads/')) {
+    return `${UPLOADS_URL}/${path.split('/').pop()}`;
+  }
+  return path;
+}

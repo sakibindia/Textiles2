@@ -5,9 +5,9 @@ const path = require('path');
 const fs = require('fs');
 const auth = require('../middleware/auth');
 const Texture = require('../models/Texture');
+const { isCloudinaryConfigured, uploadImage, deleteImage } = require('../utils/cloudinary');
 
-// Multer Storage Configuration
-const storage = multer.diskStorage({
+const diskStorage = multer.diskStorage({
   destination: function (req, file, cb) {
     const uploadDir = path.join(__dirname, '../uploads');
     if (!fs.existsSync(uploadDir)) {
@@ -22,8 +22,8 @@ const storage = multer.diskStorage({
 });
 
 const upload = multer({
-  storage: storage,
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+  storage: isCloudinaryConfigured() ? multer.memoryStorage() : diskStorage,
+  limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: function (req, file, cb) {
     const filetypes = /jpeg|jpg|png|webp/;
     const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
@@ -35,6 +35,38 @@ const upload = multer({
     }
   }
 });
+
+async function resolveUploadedImageUrl(file) {
+  if (isCloudinaryConfigured()) {
+    const cloudUrl = await uploadImage(file);
+    if (!cloudUrl) {
+      throw new Error('Cloudinary upload failed');
+    }
+    return cloudUrl;
+  }
+  return `/uploads/${file.filename}`;
+}
+
+async function removeStoredImage(imageUrl) {
+  if (!imageUrl) return;
+
+  if (imageUrl.includes('cloudinary.com')) {
+    await deleteImage(imageUrl);
+    return;
+  }
+
+  if (!imageUrl.startsWith('/uploads/')) return;
+
+  const filename = imageUrl.split('/').pop();
+  const filePath = path.join(__dirname, '../uploads', filename);
+  if (fs.existsSync(filePath)) {
+    try {
+      fs.unlinkSync(filePath);
+    } catch (e) {
+      console.error('Failed to delete local image file:', e);
+    }
+  }
+}
 
 // @route   GET api/textures
 // @desc    Get all textures (public)
@@ -69,8 +101,7 @@ router.post('/', auth, upload.single('image'), async (req, res) => {
       return res.status(400).json({ message: 'Please upload an image file' });
     }
 
-    // Image URL is set relative to our static express mount: e.g. /uploads/filename.jpg
-    const imageUrl = `/uploads/${req.file.filename}`;
+    const imageUrl = await resolveUploadedImageUrl(req.file);
 
     const newTexture = new Texture({
       title,
@@ -100,19 +131,9 @@ router.put('/:id', auth, upload.single('image'), async (req, res) => {
       return res.status(404).json({ message: 'Texture not found' });
     }
 
-    // If a new file is uploaded
     if (req.file) {
-      // Delete old file if it exists and is local
-      const oldFilename = texture.imageUrl.split('/').pop();
-      const oldPath = path.join(__dirname, '../uploads', oldFilename);
-      if (fs.existsSync(oldPath)) {
-        try {
-          fs.unlinkSync(oldPath);
-        } catch (e) {
-          console.error('Failed to delete old image file:', e);
-        }
-      }
-      updateFields.imageUrl = `/uploads/${req.file.filename}`;
+      await removeStoredImage(texture.imageUrl);
+      updateFields.imageUrl = await resolveUploadedImageUrl(req.file);
     }
 
     const updatedTexture = await Texture.findByIdAndUpdate(
@@ -138,16 +159,7 @@ router.delete('/:id', auth, async (req, res) => {
       return res.status(404).json({ message: 'Texture not found' });
     }
 
-    // Delete file
-    const filename = texture.imageUrl.split('/').pop();
-    const filePath = path.join(__dirname, '../uploads', filename);
-    if (fs.existsSync(filePath)) {
-      try {
-        fs.unlinkSync(filePath);
-      } catch (e) {
-        console.error('Failed to delete image file:', e);
-      }
-    }
+    await removeStoredImage(texture.imageUrl);
 
     await Texture.findByIdAndDelete(req.params.id);
     res.json({ message: 'Texture deleted successfully' });

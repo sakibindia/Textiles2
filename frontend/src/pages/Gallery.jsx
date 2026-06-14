@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Maximize2, X, AlertCircle } from 'lucide-react';
-import { API_URL, UPLOADS_URL } from '../constants';
+import { API_URL, resolveImageUrl } from '../constants';
 
 const CATEGORIES = ['All', 'Marble', 'Stone', 'Metallic', 'Designer', 'Exterior'];
 
@@ -132,12 +132,7 @@ export default function Gallery() {
   }, [selectedTexture]);
 
   // Helper to format image path
-  const getImagePath = (path) => {
-    if (path.startsWith('/uploads/')) {
-      return `${UPLOADS_URL}/${path.split('/').pop()}`;
-    }
-    return path;
-  };
+  const getImagePath = resolveImageUrl;
 
   return (
     <div className="gallery-page">

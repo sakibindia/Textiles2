@@ -1,0 +1,34 @@
+# Render Blueprint — backend API
+# Docs: https://render.com/docs/blueprint-spec
+#
+# After connecting this repo in Render Dashboard → Blueprints → New Blueprint,
+# set the secret env vars marked sync: false in the Render UI.
+
+services:
+  - type: web
+    name: textiles-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node server.js
+    plan: free
+    healthCheckPath: /api/textures
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5050
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_DEFAULT_USER
+        value: admin
+      - key: ADMIN_DEFAULT_PASS
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

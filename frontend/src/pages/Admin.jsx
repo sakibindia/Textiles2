@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { LogIn, Plus, Edit, Trash2, CheckCircle2, MessageSquare, Image, Mail, Phone, Calendar, User, FileText, Check } from 'lucide-react';
-import { API_URL, UPLOADS_URL } from '../constants';
+import { API_URL, resolveImageUrl } from '../constants';
 
 export default function Admin() {
   const [token, setToken] = useState(localStorage.getItem('adminToken') || '');
@@ -249,13 +249,7 @@ export default function Admin() {
     setTimeout(() => setMessage({ text: '', type: '' }), 4000);
   };
 
-  // Helper for image url
-  const getImagePath = (path) => {
-    if (path.startsWith('/uploads/')) {
-      return `${UPLOADS_URL}/${path.split('/').pop()}`;
-    }
-    return path;
-  };
+  const getImagePath = resolveImageUrl;
 
   // ---------------- LOGIN SCREEN ----------------
   if (!token) {

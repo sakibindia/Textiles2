@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Phone, MessageCircle, Star, Shield, Award, Sparkles, Send, CheckCircle } from 'lucide-react';
-import { COMPANY_NAME, PHONE_DISPLAY, PHONE_DIAL, WHATSAPP_LINK, API_URL, UPLOADS_URL } from '../constants';
+import { COMPANY_NAME, PHONE_DISPLAY, PHONE_DIAL, WHATSAPP_LINK, API_URL, resolveImageUrl } from '../constants';
 
 export default function Home() {
   const [formData, setFormData] = useState({ name: '', phone: '', email: '', message: '' });
@@ -82,12 +82,7 @@ export default function Home() {
   };
 
   // Helper to format image path
-  const getImagePath = (path) => {
-    if (path.startsWith('/uploads/')) {
-      return `${UPLOADS_URL}/${path.split('/').pop()}`;
-    }
-    return path;
-  };
+  const getImagePath = resolveImageUrl;
 
   return (
     <div className="home-page">

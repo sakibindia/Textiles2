@@ -1,88 +1,21 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { Maximize2, X, AlertCircle } from 'lucide-react';
-import { API_URL, resolveImageUrl } from '../constants';
+import { GALLERY_TEXTURES, resolveImageUrl } from '../constants';
 
 const CATEGORIES = ['All', 'Marble', 'Stone', 'Metallic', 'Designer', 'Exterior'];
 
 export default function Gallery() {
-  const [textures, setTextures] = useState([]);
-  const [filteredTextures, setFilteredTextures] = useState([]);
+  const [textures] = useState(GALLERY_TEXTURES);
   const [activeCategory, setActiveCategory] = useState('All');
   const [selectedTexture, setSelectedTexture] = useState(null);
-  const [loading, setLoading] = useState(true);
 
   const dialogRef = useRef(null);
 
-  const applyFallbackTextures = () => {
-    const fallback = [
-      {
-        _id: '1',
-        title: "Venetian Gold Marble",
-        description: "A luxury white marble plaster finish with delicate gold and grey veining, providing a polished and elegant look.",
-        category: "Marble",
-        imageUrl: "/textures/marble_texture.png"
-      },
-      {
-        _id: '2',
-        title: "Rustic Travertine",
-        description: "Earthy natural travertine stone plaster work with a rugged, rustic feel and beautiful micro-detailed slate tones.",
-        category: "Stone",
-        imageUrl: "/textures/stone_texture.png"
-      },
-      {
-        _id: '3',
-        title: "Rose Gold Metallic Trowel",
-        description: "Shimmering copper and rose gold texture paint with a highly reflective surface, troweled for a modern interior look.",
-        category: "Metallic",
-        imageUrl: "/textures/metallic_texture.png"
-      },
-      {
-        _id: '4',
-        title: "Artistic Relief Stucco",
-        description: "Sophisticated designer stucco trowel pattern featuring artistic organic relief textures and champagne accents.",
-        category: "Designer",
-        imageUrl: "/textures/designer_texture.png"
-      },
-      {
-        _id: '5',
-        title: "Sand Grit Exterior Plaster",
-        description: "Durable, weather-resistant rough grit architectural facade coating designed for premium houses and offices.",
-        category: "Exterior",
-        imageUrl: "/textures/exterior_texture.png"
-      }
-    ];
-    setTextures(fallback);
-    setFilteredTextures(fallback);
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    setLoading(true);
-    fetch(`${API_URL}/textures`)
-      .then(res => {
-        if (!res.ok) throw new Error(`API returned ${res.status}`);
-        return res.json();
-      })
-      .then(data => {
-        if (!Array.isArray(data)) throw new Error('Invalid textures response');
-        setTextures(data);
-        setFilteredTextures(data);
-        setLoading(false);
-      })
-      .catch(err => {
-        console.warn('API error, using local fallback textures for gallery:', err);
-        applyFallbackTextures();
-      });
-  }, []);
-
-  // Filter textures based on active category
-  useEffect(() => {
-    if (!Array.isArray(textures)) return;
+  const filteredTextures = useMemo(() => {
     if (activeCategory === 'All') {
-      setFilteredTextures(textures);
-    } else {
-      setFilteredTextures(textures.filter(t => t.category === activeCategory));
+      return textures;
     }
+    return textures.filter(t => t.category === activeCategory);
   }, [activeCategory, textures]);
 
   // Open Lightbox
@@ -162,12 +95,7 @@ export default function Gallery() {
           </div>
 
           {/* Gallery Grid */}
-          {loading ? (
-            <div className="gallery-loading">
-              <div className="spinner"></div>
-              <p>Loading catalog textures...</p>
-            </div>
-          ) : filteredTextures.length === 0 ? (
+          {filteredTextures.length === 0 ? (
             <div className="gallery-empty-state glass-panel">
               <AlertCircle size={48} className="text-gold" />
               <h3>No Textures Found</h3>

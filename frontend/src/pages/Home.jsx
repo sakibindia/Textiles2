@@ -1,52 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Phone, MessageCircle, Star, Shield, Award, Sparkles, Send, CheckCircle } from 'lucide-react';
-import { COMPANY_NAME, PHONE_DISPLAY, PHONE_DIAL, WHATSAPP_LINK, API_URL, resolveImageUrl } from '../constants';
+import { COMPANY_NAME, PHONE_DISPLAY, PHONE_DIAL, WHATSAPP_LINK, API_URL, GALLERY_TEXTURES, resolveImageUrl } from '../constants';
 
 export default function Home() {
   const [formData, setFormData] = useState({ name: '', phone: '', email: '', message: '' });
   const [submitStatus, setSubmitStatus] = useState({ loading: false, success: false, error: '' });
-  const [featuredTextures, setFeaturedTextures] = useState([]);
-
-  // Load preview textures
-  useEffect(() => {
-    fetch(`${API_URL}/textures`)
-      .then(res => {
-        if (!res.ok) throw new Error(`API returned ${res.status}`);
-        return res.json();
-      })
-      .then(data => {
-        if (!Array.isArray(data)) throw new Error('Invalid textures response');
-        setFeaturedTextures(data.slice(0, 3));
-      })
-      .catch(err => {
-        console.warn('API error, using local fallback textures:', err);
-        // Fallback mock textures in case backend is not yet started or has no data
-        setFeaturedTextures([
-          {
-            _id: '1',
-            title: "Venetian Gold Marble",
-            description: "A luxury white marble plaster finish with delicate gold and grey veining.",
-            category: "Marble",
-            imageUrl: "/textures/marble_texture.png"
-          },
-          {
-            _id: '2',
-            title: "Rustic Travertine",
-            description: "Earthy natural travertine stone plaster work with a rugged, rustic feel.",
-            category: "Stone",
-            imageUrl: "/textures/stone_texture.png"
-          },
-          {
-            _id: '3',
-            title: "Rose Gold Metallic",
-            description: "Shimmering copper and rose gold texture paint with a highly reflective surface.",
-            category: "Metallic",
-            imageUrl: "/textures/metallic_texture.png"
-          }
-        ]);
-      });
-  }, []);
+  const featuredTextures = GALLERY_TEXTURES.slice(0, 3);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
